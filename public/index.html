@@ -61,6 +61,7 @@ h2{font-size:22px;margin-bottom:8px}
   <div class="row"><div><div class="sub">Your coins</div><div class="coins" id="coins">0</div>
   <div class="sub" id="coinRs">1,000 coins = Rs 50</div></div><div class="pill" id="refPill">Friends: 0/3</div></div>
   <button class="btn gold" id="playBtn">Play Today's Quiz</button>
+  <button class="btn ghost" id="watchAdBtn">Watch Ad - Earn 20 Coins</button>
   <button class="btn green" id="shareBtn">Invite Friends - Earn 200 Coins</button>
  </div>
  <div class="card"><h2>Daily Login Bonus</h2><div class="sub">Come back every day. Bonus grows daily.</div>
@@ -273,5 +274,14 @@ $('logoutBtn').onclick=function(){
 };
 if(TOKEN){api('/api/me').then(function(d){applyUser(d.user);enterApp();}).catch(function(){});}
 
+window.onAdReward=async function(){
+ try{var d=await api('/api/adreward',{});applyUser(d.user);alert('You earned 20 coins.');}
+ catch(e){alert(e.message);}
+};
+window.onAdNotReady=function(){alert('Ad is loading. Try again in a few seconds.');};
+$('watchAdBtn').onclick=function(){
+ if(window.AndroidAds){AndroidAds.showRewarded();}
+ else{alert('Watch ad is available in the PocketQuiz app.');}
+};
 render();
 </script></body></html>

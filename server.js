@@ -109,6 +109,16 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { earned, user: publicUser(user) });
     }
 
+    if (p === '/api/adreward' && req.method === 'POST') {
+      const day = today();
+      if (user.adDay !== day) { user.adDay = day; user.adCount = 0; }
+      if ((user.adCount || 0) >= 5) return send(res, 400, { error: 'Daily ad limit reached. Come back tomorrow.' });
+      user.adCount = (user.adCount || 0) + 1;
+      user.coins += 20;
+      saveDb();
+      return send(res, 200, { amount: 20, user: publicUser(user) });
+    }
+
     if (p === '/api/withdraw' && req.method === 'POST') {
       const b = await readBody(req);
       const amount = parseInt(b.amount) || 0;
