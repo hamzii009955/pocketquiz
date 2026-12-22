@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>PocketQuiz - Play Quiz, Earn Coins</title>
+<meta name="theme-color" content="#0b1026">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:linear-gradient(165deg,#ecfeff,#fef9c3 48%,#fce7f3);color:#172554;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 110px}
+.logo{font-size:34px;font-weight:900;letter-spacing:.5px}
+.logo span{color:#ea580c}
+.tag{color:#475569;margin:4px 0 18px;font-size:15px}
+.card{background:rgba(255,255,255,.88);border:2px solid #172554;box-shadow:6px 6px 0 #172554;border-radius:22px;padding:20px;margin-bottom:16px;backdrop-filter:blur(8px)}
+.coins{font-size:44px;font-weight:900;color:#ea580c}
+.sub{color:#475569;font-size:14px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:800;cursor:pointer;margin-top:12px}
+.gold{background:#facc15;color:#172554;border:2px solid #172554;box-shadow:4px 4px 0 #172554}
+.green{background:#22c55e;color:#052e16;border:2px solid #172554;box-shadow:4px 4px 0 #172554}
+.ghost{background:#fff;color:#172554;border:2px solid #172554}
+.btn:disabled{opacity:.45}
+input,select{width:100%;padding:15px;border-radius:14px;border:2px solid #172554;background:#fff;color:#172554;font-size:17px;margin-top:10px}
+h2{font-size:22px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:#fef08a;color:#854d0e;border:2px solid #172554;padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px}
+.opt{display:block;width:100%;text-align:left;background:#fff;color:#172554;border:2px solid #172554;box-shadow:3px 3px 0 #172554;border-radius:16px;padding:16px;font-size:17px;font-weight:700;margin-top:10px;cursor:pointer}
+.opt.right{background:#22c55e;color:#052e16}.opt.wrong{background:#ef4444;color:#fff}
+.progress{height:10px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin:12px 0}
+.bar{height:100%;background:linear-gradient(90deg,#f97316,#facc15);width:0%}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #172554;display:flex;justify-content:space-around;padding:10px 0 14px}
+.nav button{background:none;border:0;color:#64748b;font-size:14px;font-weight:800;cursor:pointer}
+.nav button.on{color:#ea580c}
+.hidden{display:none}
+.streak{display:flex;gap:6px;margin-top:12px}
+.day{flex:1;text-align:center;background:#f1f5f9;border:2px solid #172554;border-radius:12px;padding:8px 0;font-size:13px}
+.day.done{background:#facc15;color:#172554;font-weight:900}
+.radio{display:flex;gap:10px;margin-top:10px}
+.radio label{flex:1;background:#fff;border:2px solid #172554;border-radius:14px;padding:14px;text-align:center;font-weight:800;cursor:pointer}
+.radio input{width:auto;margin:0 6px 0 0}
+.small{font-size:13px;color:#475569;margin-top:8px;line-height:1.5}
+</style></head><body><div class="wrap">
+<div class="logo">Pocket<span>Quiz</span></div>
+<div class="tag">Play daily quiz, invite friends, earn coins.</div>
+
+<section id="screen-auth">
+ <div class="card" style="text-align:center">
+  <div style="font-size:54px">🪙</div>
+  <h2 id="authTitle">Create your account</h2>
+  <p class="sub">Play daily quiz, invite friends and earn coins.<br><b>Sign up bonus: Rs 20 free (400 coins)!</b></p>
+  <input id="authName" placeholder="Full name">
+  <input id="authPhone" placeholder="Mobile number (03xx-xxxxxxx)" inputmode="tel">
+  <input id="authPass" type="password" placeholder="Password">
+  <input id="authRef" placeholder="Invite code (optional)">
+  <button class="btn gold" id="authBtn">Sign Up Free</button>
+  <button class="btn ghost" id="authSwitch">Already have an account? Login</button>
+  <p class="small" id="authMsg"></p>
+ </div>
+</section>
+
+<section id="screen-home" class="hidden">
+ <div class="card">
+  <div class="row"><div><div class="sub">Your coins</div><div class="coins" id="coins">0</div>
+  <div class="sub" id="coinRs">1,000 coins = Rs 50</div></div><div class="pill" id="refPill">Friends: 0/3</div></div>
+  <button class="btn gold" id="playBtn">Play Today's Quiz</button>
+  <button class="btn green" id="shareBtn">Invite Friends - Earn 200 Coins</button>
+ </div>
+ <div class="card"><h2>Daily Login Bonus</h2><div class="sub">Come back every day. Bonus grows daily.</div>
+  <div class="streak" id="streak"></div>
+  <button class="btn ghost" id="claimBtn">Claim Today's Bonus</button></div>
+ <div class="card"><h2>How it works</h2>
+  <p class="small">Sign up bonus: <b>Rs 20 (400 coins)</b><br>Correct answer: <b>10 coins</b><br>Invite a friend: <b>200 coins</b> when your friend plays<br>
+  Withdraw opens after <b>3 friends</b> join and play.<br>1,000 coins = <b>Rs 50</b> Easypaisa / JazzCash.<br>
+  Weekly limit: Rs 50, or Rs 200 if you invite friends.</p></div>
+</section>
+
+<section id="screen-quiz" class="hidden">
+ <div class="card"><div class="row"><h2 id="qTitle">Question 1/10</h2><span class="pill" id="qCoins">+0</span></div>
+ <div class="progress"><div class="bar" id="qBar"></div></div>
+ <p id="qText" style="font-size:20px;font-weight:800;line-height:1.4"></p><div id="qOpts"></div></div>
+</section>
+
+<section id="screen-invite" class="hidden">
+ <div class="card"><h2>Invite Friends</h2>
+ <p class="sub">Earn <b>200 coins</b> for every friend who joins and plays. Withdraw opens after 3 friends.</p>
+ <input id="refLink" readonly>
+ <button class="btn green" id="waBtn">Share on WhatsApp</button>
+ <button class="btn ghost" id="copyBtn">Copy Invite Link</button>
+ <p class="small" id="inviteMsg"></p></div>
+ <div class="card"><h2>Your Referrals</h2>
+  <div class="row"><span class="sub">Friends joined</span><span class="pill" id="refCount">0/3</span></div>
+  <div class="progress"><div class="bar" id="refBar"></div></div>
+  <p class="sub" id="refEarned">Coins earned from referrals: 0</p>
+  <div id="refList"></div>
+ </div>
+</section>
+
+<section id="screen-withdraw" class="hidden">
+ <div class="card"><h2>Withdraw</h2><p class="sub" id="wdInfo"></p>
+  <div class="radio">
+   <label><input type="radio" name="method" value="Easypaisa" checked>Easypaisa</label>
+   <label><input type="radio" name="method" value="JazzCash">JazzCash</label>
+  </div>
+  <input id="holder" placeholder="Account holder name">
+  <input id="accNum" placeholder="Account number (03xx-xxxxxxx)" inputmode="tel">
+  <select id="amount"><option value="50">Rs 50 - 1,000 coins</option><option value="100">Rs 100 - 2,000 coins</option>
+  <option value="150">Rs 150 - 3,000 coins</option><option value="200">Rs 200 - 4,000 coins</option></select>
+  <button class="btn gold" id="wdBtn">Request Withdraw</button>
+  <p class="small" id="wdMsg"></p></div>
+</section>
+
+<section id="screen-profile" class="hidden">
+ <div class="card"><h2>Profile</h2>
+ <input id="name" placeholder="Your name">
+ <button class="btn gold" id="saveName">Save Name</button>
+ <p class="small" id="profileInfo"></p><button class="btn ghost" id="logoutBtn">Logout</button></div>
+</section>
+</div>
+
+<nav class="nav hidden" id="mainNav">
+ <button data-s="home" class="on">Home</button><button data-s="invite">Invite</button>
+ <button data-s="withdraw">Withdraw</button><button data-s="profile">Profile</button>
+</nav>
+
+<script>
+var QUESTIONS=[
+["What is the capital of Pakistan?",["Karachi","Islamabad","Lahore","Peshawar"],1],
+["How many players are in a cricket team on the field?",["9","10","11","12"],2],
+["Which planet is called the Red Planet?",["Venus","Mars","Jupiter","Saturn"],1],
+["What is 15 + 27?",["32","42","52","41"],1],
+["Who wrote the national anthem of Pakistan?",["Allama Iqbal","Hafeez Jalandhari","Faiz Ahmed Faiz","Ahmed Faraz"],1],
+["Which is the largest ocean?",["Atlantic","Indian","Arctic","Pacific"],3],
+["How many days are there in a leap year?",["365","366","364","367"],1],
+["Which animal is called the king of the jungle?",["Tiger","Elephant","Lion","Leopard"],2],
+["What is the currency of Japan?",["Won","Yuan","Yen","Ringgit"],2],
+["Which gas do plants absorb?",["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],2],
+["In which year did Pakistan become independent?",["1945","1946","1947","1948"],2],
+["How many continents are there?",["5","6","7","8"],2],
+["Which is the fastest land animal?",["Horse","Cheetah","Lion","Deer"],1],
+["What is 9 x 8?",["64","72","81","69"],1],
+["Which river is the longest in Pakistan?",["Jhelum","Chenab","Indus","Ravi"],2],
+["How many minutes are in 2 hours?",["60","90","120","180"],2],
+["Which colour is made by mixing blue and yellow?",["Purple","Green","Orange","Brown"],1],
+["What do bees make?",["Milk","Silk","Honey","Wax only"],2],
+["Which month has 28 days in a normal year?",["January","February","March","April"],1],
+["How many sides does a triangle have?",["2","3","4","5"],1]
+];
+var BONUS=[5,10,15,20,25,30,50];
+var S=JSON.parse(localStorage.getItem('pocketquiz')||'{}');
+S.coins=S.coins||0;S.friends=S.friends||0;S.name=S.name||'';
+S.code=S.code||('PQ'+Math.random().toString(36).slice(2,8).toUpperCase());
+S.streak=S.streak||0;S.referrals=S.referrals||[];S.lastClaim=S.lastClaim||'';S.lastQuiz=S.lastQuiz||'';
+function save(){localStorage.setItem('pocketquiz',JSON.stringify(S));render();}
+function today(){return new Date().toDateString();}
+function $(id){return document.getElementById(id);}
+function render(){
+ $('coins').textContent=S.coins.toLocaleString();
+ $('coinRs').textContent='Worth Rs '+Math.floor(S.coins/1000)*50+'  |  1,000 coins = Rs 50';
+ $('refPill').textContent='Friends: '+S.friends+'/3';
+ $('refLink').value=location.href.split('?')[0]+'?ref='+S.code;
+ $('name').value=S.name;
+ $('profileInfo').textContent='Name: '+(S.name||'Not set')+' | Coins: '+S.coins+' | Friends invited: '+S.friends+' | Invite code: '+S.code;
+ var sh='';for(var i=0;i<7;i++){sh+='<div class="day'+(i<S.streak?' done':'')+'">Day '+(i+1)+'<br>'+BONUS[i]+'</div>';}
+ $('streak').innerHTML=sh;
+ var claimed=S.lastClaim===today();
+ $('claimBtn').disabled=claimed;
+ $('claimBtn').textContent=claimed?'Bonus Claimed Today':'Claim '+BONUS[S.streak%7]+' Coins';
+ var played=S.lastQuiz===today();
+ $('playBtn').disabled=played;
+ $('playBtn').textContent=played?'Quiz Done - Come Tomorrow':"Play Today's Quiz";
+
+ $('refCount').textContent=S.friends+'/3';
+ $('refBar').style.width=Math.min(100,S.friends/3*100)+'%';
+ $('refEarned').textContent='Coins earned from referrals: '+(S.friends*200).toLocaleString();
+ $('refList').innerHTML=S.referrals.length?S.referrals.map(function(r){
+   return '<div class="row" style="padding:12px 0;border-bottom:1px solid #e2e8f0"><div><b>'+r.name+'</b><br><span class="sub">'+r.date+'</span></div><span class="pill">+200 coins</span></div>';
+ }).join(''):'<p class="small">No friends joined yet. Share your invite link on WhatsApp. When a friend joins and plays, they will appear here with +200 coins.</p>';
+ var unlocked=S.friends>=3;
+ $('wdInfo').textContent=unlocked?('Withdraw is open. You have '+S.coins+' coins. Weekly limit Rs 200.')
+  :('Withdraw is locked. Invite '+(3-S.friends)+' more friend(s) to unlock. Friends: '+S.friends+'/3');
+ $('wdBtn').disabled=!unlocked;
+}
+function show(s){
+ ['home','quiz','invite','withdraw','profile'].forEach(function(x){$('screen-'+x).classList.toggle('hidden',x!==s);});
+ document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('on',b.dataset.s===s);});
+ window.scrollTo(0,0);
+}
+document.querySelectorAll('.nav button').forEach(function(b){b.onclick=function(){show(b.dataset.s);};});
+$('shareBtn').onclick=function(){show('invite');};
+$('waBtn').onclick=function(){
+ var text='Play PocketQuiz with me and earn coins! Daily quiz, invite friends and withdraw Rs 50 on Easypaisa/JazzCash. Join here: '+$('refLink').value;
+ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+};
+$('copyBtn').onclick=function(){navigator.clipboard.writeText($('refLink').value);$('inviteMsg').textContent='Invite link copied. Share it with friends.';};
+$('claimBtn').onclick=async function(){
+ try{var d=await api('/api/claim',{});applyUser(d.user);alert('You got '+d.amount+' coins.');}
+ catch(e){alert(e.message);}
+};
+$('saveName').onclick=function(){S.name=$('name').value.trim();save();alert('Name saved.');};
+var qi=0,qScore=0,qList=[];
+$('playBtn').onclick=function(){
+ var seed=Math.floor(Date.now()/86400000);
+ qList=QUESTIONS.slice().sort(function(a,b){return ((QUESTIONS.indexOf(a)+seed)%7)-((QUESTIONS.indexOf(b)+seed)%7);}).slice(0,10);
+ qi=0;qScore=0;show('quiz');nextQ();
+};
+function nextQ(){
+ if(qi>=qList.length){
+  api('/api/quiz',{correct:qScore/10}).then(function(d){applyUser(d.user);show('home');
+   alert('Quiz finished! You earned '+d.earned+' coins. Come back tomorrow.');})
+  .catch(function(e){show('home');alert(e.message);});
+  return;
+ }
+ var q=qList[qi];
+ $('qTitle').textContent='Question '+(qi+1)+'/10';
+ $('qCoins').textContent='+'+qScore+' coins';
+ $('qBar').style.width=(qi*10)+'%';
+ $('qText').textContent=q[0];
+ var html='';
+ q[1].forEach(function(o,i){html+='<button class="opt" data-i="'+i+'">'+o+'</button>';});
+ $('qOpts').innerHTML=html;
+ document.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){
+  var i=+b.dataset.i;
+  document.querySelectorAll('.opt').forEach(function(x){x.disabled=true;});
+  if(i===q[2]){b.classList.add('right');qScore+=10;}
+  else{b.classList.add('wrong');document.querySelectorAll('.opt')[q[2]].classList.add('right');}
+  setTimeout(function(){qi++;nextQ();},900);
+ };});
+}
+$('wdBtn').onclick=async function(){
+ var method=document.querySelector('input[name=method]:checked').value;
+ try{
+  var d=await api('/api/withdraw',{method:method,holder:$('holder').value.trim(),
+   number:$('accNum').value.trim(),amount:+$('amount').value});
+  applyUser(d.user);
+  $('wdMsg').textContent='Withdraw request sent: Rs '+d.withdrawal.amount+' to '+method+'. Payment within 2 days after checking.';
+ }catch(e){$('wdMsg').textContent=e.message;}
+};
+$('authSwitch').onclick=function(){
+ authMode=authMode==='signup'?'login':'signup';
+ $('authTitle').textContent=authMode==='signup'?'Create your account':'Welcome back';
+ $('authBtn').textContent=authMode==='signup'?'Sign Up Free':'Login';
+ $('authSwitch').textContent=authMode==='signup'?'Already have an account? Login':'New here? Create account';
+ $('authName').style.display=authMode==='signup'?'block':'none';
+ $('authRef').style.display=authMode==='signup'?'block':'none';
+};
+$('authBtn').onclick=async function(){
+ var phone=$('authPhone').value.trim(),pass=$('authPass').value;
+ try{
+  var d;
+  if(authMode==='signup'){
+   d=await api('/api/signup',{name:$('authName').value.trim(),phone:phone,password:pass,ref:$('authRef').value.trim()});
+  }else{
+   d=await api('/api/login',{phone:phone,password:pass});
+  }
+  TOKEN=d.token;localStorage.setItem('pq_token',TOKEN);S.phone=phone;applyUser(d.user);enterApp();
+ }catch(e){$('authMsg').textContent=e.message;}
+};
+$('logoutBtn').onclick=function(){
+ S.phone='';TOKEN='';localStorage.removeItem('pq_token');save();
+ document.getElementById('mainNav').classList.add('hidden');
+ ['home','quiz','invite','withdraw','profile'].forEach(function(x){$('screen-'+x).classList.add('hidden');});
+ document.getElementById('screen-auth').classList.remove('hidden');
+};
+if(TOKEN){api('/api/me').then(function(d){applyUser(d.user);enterApp();}).catch(function(){});}
+
+render();
+</script></body></html>

@@ -1,0 +1,1 @@
+{"description":"PocketQuiz - daily quiz, referrals and withdraw","engines":{"node":">=18"},"main":"server.js","name":"pocketquiz","scripts":{"start":"node server.js"},"version":"1.0.0"}
