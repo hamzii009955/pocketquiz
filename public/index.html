@@ -152,8 +152,8 @@ function save(){localStorage.setItem('pocketquiz',JSON.stringify(S));render();}
 function today(){return new Date().toDateString();}
 function $(id){return document.getElementById(id);}
 function render(){
- $('coins').textContent=S.coins.toLocaleString();
- $('coinRs').textContent='Worth Rs '+Math.floor(S.coins/1000)*50+'  |  1,000 coins = Rs 50';
+ $('coins').innerHTML=S.coins.toLocaleString()+' <span style="font-size:22px;color:#475569">\u2248 Rs '+(S.coins/20).toFixed(2)+'</span>';
+ $('coinRs').innerHTML='Worth: <b>Rs '+(S.coins/20).toFixed(2)+'</b>  |  1,000 coins = Rs 50';
  $('refPill').textContent='Friends: '+S.friends+'/3';
  $('refLink').value=location.href.split('?')[0]+'?ref='+S.code;
  $('name').value=S.name;
