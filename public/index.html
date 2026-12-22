@@ -43,7 +43,7 @@ h2{font-size:22px;margin-bottom:8px}
 
 <section id="screen-auth">
  <div class="card" style="text-align:center">
-  <div style="font-size:54px">🪙</div>
+  <img src="logo.png" alt="PocketQuiz" style="width:120px;height:120px;border-radius:28px;border:3px solid #172554;box-shadow:4px 4px 0 #172554">
   <h2 id="authTitle">Create your account</h2>
   <p class="sub">Play daily quiz, invite friends and earn coins.<br><b>Sign up bonus: Rs 20 free (400 coins)!</b></p>
   <input id="authName" placeholder="Full name">
@@ -233,6 +233,18 @@ $('wdBtn').onclick=async function(){
   $('wdMsg').textContent='Withdraw request sent: Rs '+d.withdrawal.amount+' to '+method+'. Payment within 2 days after checking.';
  }catch(e){$('wdMsg').textContent=e.message;}
 };
+
+var TOKEN=localStorage.getItem('pq_token')||'';
+async function api(path,body){
+ var r=await fetch(path,{method:body?'POST':'GET',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},
+ body:body?JSON.stringify(body):undefined});
+ var d=await r.json();if(!r.ok)throw new Error(d.error||'Something went wrong');return d;
+}
+function applyUser(u){S.coins=u.coins;S.friends=u.friends;S.referrals=u.referrals;S.code=u.code;
+ S.name=u.name;S.streak=u.streak;S.lastClaim=u.lastClaim;S.lastQuiz=u.lastQuiz;save();}
+function enterApp(){document.getElementById('screen-auth').classList.add('hidden');
+ document.getElementById('mainNav').classList.remove('hidden');show('home');render();}
+var authMode='signup';
 $('authSwitch').onclick=function(){
  authMode=authMode==='signup'?'login':'signup';
  $('authTitle').textContent=authMode==='signup'?'Create your account':'Welcome back';
